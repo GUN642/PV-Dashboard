@@ -6,14 +6,14 @@ Android-App für die private Auswertung einer **SENEC.Home V3 hybrid** mit Speic
 
 1. Auf dem Handy **[Releases → Latest](https://github.com/GUN642/PV-Dashboard/releases/latest)** öffnen und `VOID-Home-Dashboard-<Version>.apk` herunterladen.
 2. Datei öffnen und installieren (beim ersten Mal „Apps aus dieser Quelle installieren“ erlauben).
-3. Spätere Updates: Die App meldet neue Versionen (**Einstellungen → Updates**); „herunterladen“ öffnet die APK im Browser, danach die Datei antippen und installieren. Die App selbst installiert nichts und braucht keine Berechtigung „Apps installieren“.
+3. Spätere Updates: Die App meldet neue Versionen (**Einstellungen → Updates & Info**); „herunterladen“ öffnet die APK im Browser, danach die Datei antippen und installieren. Die App selbst installiert nichts und braucht keine Berechtigung „Apps installieren“.
 
 ## Funktionen
 
 - **Live**: PV-Erzeugung, Hausverbrauch, Netzbezug/Einspeisung, Speicher, Ladestand, Wallbox, Autarkie, Eigenverbrauch, Tageswerte, 30-Minuten-Verlauf; Ringdiagramm, wohin der PV-Strom gerade fließt (Haus, Akku, Wallbox, Einspeisung)
   - im Heim-WLAN direkt vom Speicher (`lala.cgi`), unterwegs automatisch über die SENEC-Cloud
 - **Statistik**: Tag, Monat, Jahr, Gesamt – Erzeugung, Verbrauch, Netz, Speicher, Wallbox als Diagramm und Tabelle; weitere Reihen per Antippen in der Energie-Kachel einblenden, Autarkie und Akku-Ladestand als Linien (Achse rechts), Vergleich mit dem Vorjahr (sonst mit PVGIS)
-- **Frühere Anlage**: Monatswerte einer alten Anlage (z. B. vor einem Speichertausch, die die SENEC-App nicht mehr liefert) per CSV einspielen – sie ergänzen Jahr, Gesamt und den Vorjahresvergleich; „Einstellungen → SENEC-Konto → Anlagen prüfen“ zeigt, was die Cloud herausgibt
+- **Frühere Anlage**: Monatswerte einer alten Anlage (z. B. vor einem Speichertausch, die die SENEC-App nicht mehr liefert) per CSV einspielen – sie ergänzen Jahr, Gesamt und den Vorjahresvergleich; „Einstellungen → Verbindung → Anlagen prüfen“ zeigt, was die Cloud herausgibt
 - **Kosten**: Stromkosten, Grundgebühr, Einspeisevergütung und Ersparnis durch PV nach eigenem Tarif
 - **Wetter**: Sonnenstunden-Prognose für 7 Tage (Open-Meteo) und geschätzter PV-Ertrag nach Anlagenleistung, Neigung, Azimut und Systemverlusten
 - **PVGIS-Referenz**: langjähriger Soll-Ertrag der EU (PVGIS) je Monat – automatisch geladen oder aus dem PVGIS-Bericht eingetragen; die Statistik zeigt Ist gegen Soll
@@ -23,7 +23,7 @@ Android-App für die private Auswertung einer **SENEC.Home V3 hybrid** mit Speic
 - **Benachrichtigungen**: „Akku voll – Überschuss nutzen“ (Prüfung im gewählten Intervall, nur tagsüber, max. einmal täglich) und Erinnerungen an Kündigungsfristen
 - **Widget**: PV-Erzeugung und Autarkie groß, Aufteilung der PV-Erzeugung (Haus, Akku, Wallbox, Einspeisung), Netzbezug, Akku-Ladestand als farbige Punkte-Leiste; schwarz oder weiß mit einstellbarer Deckkraft; passt sich der Größe an (klein: nur PV-Erzeugung und Autarkie, mit mehr Platz Aufteilung, Akku und Einzelwerte); Aktualisierung per Tipp auf ⟳ (kein Hintergrund-Timer), Tipp auf die Werte öffnet die App
 - **Weitere Widgets**: „VOID Akku“ (1×1, Ladestand als Punkte-Ring) und „VOID PV-Prognose“ (Ertrag heute und morgen)
-- **Design**: VOID-/Nothing-Stil mit Dot-Matrix-Schrift, sieben Hintergründen und Akzentfarben
+- **Design**: VOID-/Nothing-Stil mit Dot-Matrix-Schrift, sieben Hintergründen, Akzentfarben und wählbarer Schrift (Space Grotesk oder Chakra Petch)
 
 Alle Uhrzeiten und Tage (Statistik, Ladelog, Widgets, Erinnerungen) gelten in deutscher Zeit – auch wenn das Handy im Ausland eine andere Zeitzone hat.
 
@@ -72,4 +72,4 @@ base64 -w0 void.p12   # Ausgabe in SIGNING_KEYSTORE_BASE64
 
 ## Lizenzen
 
-Schriften Doto, Space Mono und Space Grotesk unter SIL Open Font License (`licenses/`). Wetterdaten von [Open-Meteo.com](https://open-meteo.com/) (CC BY 4.0). Referenzerträge von [PVGIS](https://re.jrc.ec.europa.eu/pvg_tools/) © Europäische Union.
+Schriften Doto, Space Mono, Space Grotesk und Chakra Petch unter SIL Open Font License (`licenses/`). Wetterdaten von [Open-Meteo.com](https://open-meteo.com/) (CC BY 4.0). Referenzerträge von [PVGIS](https://re.jrc.ec.europa.eu/pvg_tools/) © Europäische Union.

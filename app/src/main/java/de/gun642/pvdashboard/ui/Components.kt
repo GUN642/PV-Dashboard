@@ -178,13 +178,6 @@ fun ScreenHeader(title: String, onBack: () -> Unit, action: @Composable () -> Un
 }
 
 @Composable
-fun Group(title: String) {
-    Spacer(Modifier.height(26.dp))
-    Label(title)
-    Spacer(Modifier.height(12.dp))
-}
-
-@Composable
 fun Toggle(title: String, subtitle: String?, checked: Boolean, onChange: (Boolean) -> Unit) {
     val c = VoidTheme.colors
     Row(

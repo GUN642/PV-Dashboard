@@ -227,7 +227,7 @@ private fun MonthBalanceTile(m: MonthFigures, monthName: String, year: FinanceSu
 @Composable
 private fun PowerAdvanceTile(vm: MainViewModel, hasCloud: Boolean, hasTariff: Boolean) {
     val missing = when {
-        vm.powerAdvance <= 0 -> "Trage in den Einstellungen unter Stromtarif deinen monatlichen Abschlag und den Beginn des Abrechnungszeitraums ein (oder lege eine Ausgabe der Kategorie „Strom“ an)."
+        vm.powerAdvance <= 0 -> "Trage in den Einstellungen unter Tarife deinen monatlichen Abschlag und den Beginn des Abrechnungszeitraums ein (oder lege eine Ausgabe der Kategorie „Strom“ an)."
         !hasTariff -> "Für die Hochrechnung bitte in den Einstellungen Arbeitspreis und Grundgebühr eintragen."
         !hasCloud -> "Der Netzbezug kommt aus der SENEC-Cloud – bitte das SENEC-Konto in den Einstellungen eintragen."
         else -> null
@@ -246,7 +246,7 @@ private fun WaterAdvanceTile(vm: MainViewModel) {
     val readings = vm.readings(MeterType.WATER)
     val check = remember(readings, s, vm.contracts) { vm.waterAdvanceCheck() }
     val missing = when {
-        vm.waterAdvance <= 0 -> "Trage in den Einstellungen unter Wassertarif deinen monatlichen Abschlag und den Beginn des Abrechnungszeitraums ein (oder lege eine Ausgabe der Kategorie „Wasser“ an)."
+        vm.waterAdvance <= 0 -> "Trage in den Einstellungen unter Tarife deinen monatlichen Abschlag und den Beginn des Abrechnungszeitraums ein (oder lege eine Ausgabe der Kategorie „Wasser“ an)."
         s.waterPricePerM3 + s.wastewaterPerM3 <= 0 -> "Für die Hochrechnung bitte in den Einstellungen die Wasserpreise eintragen."
         readings.size < 2 -> "Für die Hochrechnung werden mindestens zwei Wasserzählerstände gebraucht (Haus → Wasser)."
         else -> null

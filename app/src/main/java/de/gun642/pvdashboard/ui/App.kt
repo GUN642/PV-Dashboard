@@ -42,6 +42,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.gun642.pvdashboard.MainViewModel
 import de.gun642.pvdashboard.Screen
+import de.gun642.pvdashboard.SettingsPage
 import de.gun642.pvdashboard.Tab
 import de.gun642.pvdashboard.UiEvent
 import de.gun642.pvdashboard.ui.theme.PvTheme
@@ -51,7 +52,7 @@ import kotlinx.coroutines.launch
 @Composable
 fun App(vm: MainViewModel, onShare: (java.io.File, String) -> Unit) {
     val settings by vm.settings.collectAsStateWithLifecycle()
-    PvTheme(settings.theme, settings.accent, settings.dotHeadings, settings.dotGrid) {
+    PvTheme(settings.theme, settings.accent, settings.dotHeadings, settings.dotGrid, settings.font) {
         val c = VoidTheme.colors
         val context = LocalContext.current
         val snackbar = remember { SnackbarHostState() }
@@ -80,10 +81,13 @@ fun App(vm: MainViewModel, onShare: (java.io.File, String) -> Unit) {
             Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
                 Box(Modifier.weight(1f)) {
                     when (vm.screen) {
-                        Screen.SETTINGS -> SettingsScreen(vm, settings) { vm.screen = Screen.MAIN }
-                        Screen.RAW -> RawDataScreen(vm.rawTitle, vm.rawText) { vm.screen = Screen.MAIN }
+                        Screen.SETTINGS -> SettingsScreen(vm, settings) { vm.back() }
+                        Screen.RAW -> RawDataScreen(vm.rawTitle, vm.rawText) { vm.back() }
                         Screen.MAIN -> {
-                            val openSettings = { vm.screen = Screen.SETTINGS }
+                            // Hinweise springen direkt auf die passende Unterseite der Einstellungen
+                            val openConnection = { vm.openSettings(SettingsPage.CONNECTION) }
+                            val openPlant = { vm.openSettings(SettingsPage.PLANT) }
+                            val openTariffs = { vm.openSettings(SettingsPage.TARIFFS) }
                             // Wischen wechselt die Tabs; Tipp auf die Leiste springt direkt hin
                             val pager = rememberPagerState(initialPage = vm.tab.ordinal) { Tab.entries.size }
                             LaunchedEffect(vm.tab) {
@@ -99,11 +103,11 @@ fun App(vm: MainViewModel, onShare: (java.io.File, String) -> Unit) {
                             }
                             HorizontalPager(pager, Modifier.fillMaxSize(), key = { Tab.entries[it].name }) { page ->
                                 when (Tab.entries[page]) {
-                                    Tab.LIVE -> LiveScreen(vm, openSettings) { vm.tab = Tab.WALLBOX }
-                                    Tab.STATS -> StatsScreen(vm, settings, openSettings)
-                                    Tab.WALLBOX -> WallboxScreen(vm, settings, openSettings)
-                                    Tab.WEATHER -> WeatherScreen(vm, settings, openSettings)
-                                    Tab.HOME -> MetersScreen(vm, settings, openSettings)
+                                    Tab.LIVE -> LiveScreen(vm, { vm.openSettings() }) { vm.tab = Tab.WALLBOX }
+                                    Tab.STATS -> StatsScreen(vm, settings, if (settings.hasCloud) openTariffs else openConnection)
+                                    Tab.WALLBOX -> WallboxScreen(vm, settings, openConnection)
+                                    Tab.WEATHER -> WeatherScreen(vm, settings, openPlant)
+                                    Tab.HOME -> MetersScreen(vm, settings, openTariffs)
                                 }
                             }
                         }

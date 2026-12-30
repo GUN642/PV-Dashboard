@@ -28,6 +28,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import androidx.core.view.WindowCompat
 import de.gun642.pvdashboard.R
+import de.gun642.pvdashboard.data.AppFont
 import de.gun642.pvdashboard.data.Accent
 import de.gun642.pvdashboard.data.ThemeMode
 
@@ -96,12 +97,22 @@ private fun palette(mode: ThemeMode, systemDark: Boolean): Triple<Color, Color, 
         if (systemDark) palette(ThemeMode.BLACK, true) else palette(ThemeMode.PAPER, false)
 }
 
+val ChakraFont = FontFamily(
+    Font(R.font.chakra_petch_regular, FontWeight.Normal),
+    Font(R.font.chakra_petch_medium, FontWeight.Medium),
+    Font(R.font.chakra_petch_semibold, FontWeight.SemiBold),
+    Font(R.font.chakra_petch_bold, FontWeight.Bold),
+)
+
+private val LocalAppFont = staticCompositionLocalOf { AppFont.GROTESK }
+
 @Composable
 fun PvTheme(
     mode: ThemeMode,
     accent: Accent,
     dotHeadings: Boolean,
     dotGrid: Boolean,
+    font: AppFont,
     content: @Composable () -> Unit,
 ) {
     val systemDark = isSystemInDarkTheme()
@@ -173,22 +184,26 @@ fun PvTheme(
     }
 
     val base = Typography()
+    val textFont = if (font == AppFont.CHAKRA) ChakraFont else GroteskFont
+    val labelFont = if (font == AppFont.CHAKRA) ChakraFont else MonoFont
+    val headingFont = if (dotHeadings) DotFont else if (font == AppFont.CHAKRA) ChakraFont else FontFamily.Default
     val typography = Typography(
-        displayLarge = base.displayLarge.copy(fontFamily = if (dotHeadings) DotFont else FontFamily.Default),
-        headlineMedium = base.headlineMedium.copy(fontFamily = if (dotHeadings) DotFont else FontFamily.Default),
-        titleLarge = base.titleLarge.copy(fontFamily = GroteskFont, fontWeight = FontWeight.Medium),
-        titleMedium = base.titleMedium.copy(fontFamily = GroteskFont, fontWeight = FontWeight.Medium),
-        bodyLarge = base.bodyLarge.copy(fontFamily = GroteskFont),
-        bodyMedium = base.bodyMedium.copy(fontFamily = GroteskFont),
-        bodySmall = base.bodySmall.copy(fontFamily = GroteskFont),
-        labelSmall = TextStyle(fontFamily = MonoFont, fontSize = 11.sp, letterSpacing = 0.6.sp),
-        labelMedium = TextStyle(fontFamily = MonoFont, fontSize = 12.sp, letterSpacing = 0.8.sp),
-        labelLarge = base.labelLarge.copy(fontFamily = MonoFont, letterSpacing = 1.sp),
+        displayLarge = base.displayLarge.copy(fontFamily = headingFont),
+        headlineMedium = base.headlineMedium.copy(fontFamily = headingFont),
+        titleLarge = base.titleLarge.copy(fontFamily = textFont, fontWeight = FontWeight.Medium),
+        titleMedium = base.titleMedium.copy(fontFamily = textFont, fontWeight = FontWeight.Medium),
+        bodyLarge = base.bodyLarge.copy(fontFamily = textFont),
+        bodyMedium = base.bodyMedium.copy(fontFamily = textFont),
+        bodySmall = base.bodySmall.copy(fontFamily = textFont),
+        labelSmall = TextStyle(fontFamily = labelFont, fontSize = 11.sp, letterSpacing = 0.6.sp),
+        labelMedium = TextStyle(fontFamily = labelFont, fontSize = 12.sp, letterSpacing = 0.8.sp),
+        labelLarge = base.labelLarge.copy(fontFamily = labelFont, letterSpacing = 1.sp),
     )
 
     CompositionLocalProvider(
         LocalVoidColors provides colors,
         LocalDotHeadings provides dotHeadings,
+        LocalAppFont provides font,
         LocalDotGrid provides dotGrid,
     ) {
         MaterialTheme(colorScheme = scheme, typography = typography, content = content)
@@ -200,12 +215,16 @@ fun PvTheme(
 fun headingStyle(size: Int): TextStyle = if (VoidTheme.dotHeadings) {
     TextStyle(fontFamily = DotFont, fontWeight = FontWeight.Bold, fontSize = size.sp, letterSpacing = 1.sp)
 } else {
-    TextStyle(fontWeight = FontWeight.SemiBold, fontSize = (size * 0.85f).sp, letterSpacing = 0.sp)
+    TextStyle(
+        fontFamily = if (LocalAppFont.current == AppFont.CHAKRA) ChakraFont else null,
+        fontWeight = FontWeight.SemiBold, fontSize = (size * 0.85f).sp, letterSpacing = 0.sp,
+    )
 }
 
-/** Große Zahlenwerte: gut lesbar in Space Grotesk mit Tabellenziffern. */
+/** Große Zahlenwerte in der gewählten Schrift, mit Tabellenziffern (soweit die Schrift sie hat). */
+@Composable
 fun valueStyle(size: Int): TextStyle =
-    TextStyle(fontFamily = GroteskFont, fontWeight = FontWeight.SemiBold, fontSize = size.sp, letterSpacing = (-0.02 * size).sp, fontFeatureSettings = "tnum")
+    TextStyle(fontFamily = if (LocalAppFont.current == AppFont.CHAKRA) ChakraFont else GroteskFont, fontWeight = FontWeight.SemiBold, fontSize = size.sp, letterSpacing = (-0.02 * size).sp, fontFeatureSettings = "tnum")
 
 /** Farben je Energiefluss – aus der Akzentpalette von VOID Files. */
 object EnergyColors {

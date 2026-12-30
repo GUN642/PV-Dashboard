@@ -14,6 +14,7 @@ import android.graphics.Typeface
 import android.widget.RemoteViews
 import androidx.core.content.res.ResourcesCompat
 import de.gun642.pvdashboard.R
+import de.gun642.pvdashboard.data.AppFont
 import de.gun642.pvdashboard.data.SettingsRepository
 import java.util.Locale
 import kotlin.math.cos
@@ -42,7 +43,7 @@ class BatteryWidget : AppWidgetProvider() {
             val v = RemoteViews(context.packageName, R.layout.widget_battery)
             v.setInt(R.id.battery_bg, "setColorFilter", if (s.widgetDark) Color.BLACK else Color.WHITE)
             v.setInt(R.id.battery_bg, "setImageAlpha", (s.widgetOpacity.coerceIn(0, 100) * 255) / 100)
-            v.setImageViewBitmap(R.id.battery_ring, ring(context, d?.batterySoc, d?.batteryW, s.widgetDark))
+            v.setImageViewBitmap(R.id.battery_ring, ring(context, d?.batterySoc, d?.batteryW, s.widgetDark, s.font == AppFont.CHAKRA))
             // Tipp: neue Werte holen (übernimmt der Empfänger des Live-Widgets)
             val refresh = PendingIntent.getBroadcast(
                 context, 2,
@@ -54,7 +55,7 @@ class BatteryWidget : AppWidgetProvider() {
         }
 
         /** Punkte-Ring: gefüllte Punkte = Ladestand, dazu Prozent und Lade-/Entladepfeil. */
-        private fun ring(context: Context, soc: Double?, batteryW: Double?, dark: Boolean): Bitmap {
+        private fun ring(context: Context, soc: Double?, batteryW: Double?, dark: Boolean, chakra: Boolean): Bitmap {
             val size = 300
             val bmp = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
             val canvas = Canvas(bmp)
@@ -73,8 +74,8 @@ class BatteryWidget : AppWidgetProvider() {
                 canvas.drawCircle(size / 2f + (radius * cos(a)).toFloat(), size / 2f + (radius * sin(a)).toFloat(), size * 0.028f, paint)
             }
 
-            val grotesk = ResourcesCompat.getFont(context, R.font.space_grotesk) ?: Typeface.SANS_SERIF
-            val mono = ResourcesCompat.getFont(context, R.font.space_mono) ?: Typeface.MONOSPACE
+            val grotesk = ResourcesCompat.getFont(context, if (chakra) R.font.chakra_petch_bold else R.font.space_grotesk) ?: Typeface.SANS_SERIF
+            val mono = ResourcesCompat.getFont(context, if (chakra) R.font.chakra_petch_regular else R.font.space_mono) ?: Typeface.MONOSPACE
             paint.alpha = 255
             paint.textAlign = Paint.Align.CENTER
             paint.color = text

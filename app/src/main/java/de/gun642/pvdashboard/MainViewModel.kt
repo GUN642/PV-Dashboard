@@ -77,6 +77,18 @@ enum class Tab(val label: String) { LIVE("Live"), STATS("Statistik"), WALLBOX("W
 
 enum class Screen { MAIN, SETTINGS, RAW }
 
+/** Unterseiten der Einstellungen, in der Übersicht nach [group] gegliedert. */
+enum class SettingsPage(val title: String, val group: String) {
+    CONNECTION("Verbindung", "Anlage & Daten"),
+    PLANT("Standort & Anlage", "Anlage & Daten"),
+    TARIFFS("Tarife", "Anlage & Daten"),
+    DESIGN("Design", "Darstellung"),
+    WIDGETS("Widgets", "Darstellung"),
+    NOTIFICATIONS("Hinweise", "App"),
+    BACKUP("Datensicherung", "App"),
+    ABOUT("Updates & Info", "App"),
+}
+
 sealed interface UiEvent {
     data class Message(val text: String) : UiEvent
     data class OpenUrl(val url: String) : UiEvent
@@ -99,6 +111,15 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     // ---------- Navigation ----------
     var tab by mutableStateOf(Tab.LIVE)
     var screen by mutableStateOf(if (repository.settings.value.let { it.hasLocal || it.hasCloud }) Screen.MAIN else Screen.SETTINGS)
+    /** Geöffnete Unterseite der Einstellungen; null = Übersicht */
+    var settingsPage by mutableStateOf<SettingsPage?>(null)
+    private var rawReturn = Screen.MAIN
+
+    fun openSettings(page: SettingsPage? = null) {
+        settingsPage = page
+        screen = Screen.SETTINGS
+    }
+
     /** Text für die Rohdaten-Ansicht */
     var rawTitle by mutableStateOf("")
     var rawText by mutableStateOf("")
@@ -106,11 +127,13 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     fun showRaw(title: String, text: String) {
         rawTitle = title
         rawText = text
+        if (screen != Screen.RAW) rawReturn = screen
         screen = Screen.RAW
     }
 
     fun back(): Boolean = when (screen) {
-        Screen.RAW, Screen.SETTINGS -> { screen = Screen.MAIN; true }
+        Screen.RAW -> { screen = rawReturn; true }
+        Screen.SETTINGS -> { if (settingsPage != null) settingsPage = null else screen = Screen.MAIN; true }
         Screen.MAIN -> if (tab != Tab.LIVE) { tab = Tab.LIVE; true } else false
     }
 
@@ -124,11 +147,11 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             statsResult = null
         }
         if (before.surplusNotify != after.surplusNotify || before.surplusIntervalMinutes != after.surplusIntervalMinutes ||
-            before.contractReminders != after.contractReminders || before.hasLocal != after.hasLocal || before.hasCloud != after.hasCloud
+            before.contractReminders != after.contractReminders || before.meterReminder != after.meterReminder || before.hasLocal != after.hasLocal || before.hasCloud != after.hasCloud
         ) {
             BackgroundChecks.apply(getApplication<Application>(), after)
         }
-        if (before.widgetDark != after.widgetDark || before.widgetOpacity != after.widgetOpacity) {
+        if (before.widgetDark != after.widgetDark || before.widgetOpacity != after.widgetOpacity || before.font != after.font) {
             LiveWidget.updateAll(getApplication<Application>())
         }
         if (before.host != after.host || before.useHttps != after.useHttps || before.dataSource != after.dataSource) {

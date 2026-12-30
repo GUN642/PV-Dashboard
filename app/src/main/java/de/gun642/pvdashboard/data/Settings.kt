@@ -5,6 +5,9 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
+/** Schrift für Texte, Werte und Beschriftungen. */
+enum class AppFont(val label: String) { GROTESK("Space Grotesk"), CHAKRA("Chakra Petch") }
+
 enum class ThemeMode(val label: String) {
     BLACK("Schwarz"),
     GRAPHITE("Graphit"),
@@ -76,6 +79,7 @@ data class AppSettings(
     // Design
     val theme: ThemeMode = ThemeMode.BLACK,
     val accent: Accent = Accent.RED,
+    val font: AppFont = AppFont.GROTESK,
     val dotHeadings: Boolean = true,
     val dotGrid: Boolean = true,
     val autoUpdateCheck: Boolean = true,
@@ -185,6 +189,7 @@ class SettingsRepository(context: Context) {
             pvgisInfo = prefs.getString("pvgis_info", d.pvgisInfo) ?: d.pvgisInfo,
             theme = enumOf("theme", d.theme),
             accent = enumOf("accent", d.accent),
+            font = enumOf("font", d.font),
             dotHeadings = prefs.getBoolean("dot_headings", d.dotHeadings),
             dotGrid = prefs.getBoolean("dot_grid", d.dotGrid),
             autoUpdateCheck = prefs.getBoolean("auto_update", d.autoUpdateCheck),
@@ -239,6 +244,7 @@ class SettingsRepository(context: Context) {
         e.putString("pvgis_info", s.pvgisInfo)
         e.putString("theme", s.theme.name)
         e.putString("accent", s.accent.name)
+        e.putString("font", s.font.name)
         e.putBoolean("dot_headings", s.dotHeadings)
         e.putBoolean("dot_grid", s.dotGrid)
         e.putBoolean("auto_update", s.autoUpdateCheck)
